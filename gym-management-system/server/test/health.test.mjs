@@ -47,4 +47,40 @@ describe('API health', () => {
       expect.stringContaining('gym_csrf='),
     ]));
   });
+
+  it('handles registration preflight for an allowed origin', async () => {
+    const origin = 'https://gym-management-vozd.vercel.app';
+    const app = createApp({
+      clientOrigins: [origin],
+    });
+
+    const response = await request(app)
+      .options('/api/v1/auth/register')
+      .set('Origin', origin)
+      .set('Access-Control-Request-Method', 'POST')
+      .set('Access-Control-Request-Headers', 'content-type,x-csrf-token');
+
+    expect(response.status).toBe(204);
+    expect(response.headers['access-control-allow-origin']).toBe(origin);
+    expect(response.headers['access-control-allow-credentials']).toBe('true');
+    expect(response.headers['access-control-allow-methods']).toContain('POST');
+    expect(response.headers['access-control-allow-headers']).toContain('x-csrf-token');
+  });
+
+  it('includes CORS headers on an early CSRF rejection', async () => {
+    const origin = 'https://gym-management-vozd.vercel.app';
+    const app = createApp({
+      clientOrigins: [origin],
+    });
+
+    const response = await request(app)
+      .post('/api/v1/auth/register')
+      .set('Origin', origin)
+      .send({});
+
+    expect(response.status).toBe(403);
+    expect(response.body.code).toBe('CSRF_INVALID');
+    expect(response.headers['access-control-allow-origin']).toBe(origin);
+    expect(response.headers['access-control-allow-credentials']).toBe('true');
+  });
 });

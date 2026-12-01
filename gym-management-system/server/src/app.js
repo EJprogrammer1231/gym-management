@@ -20,7 +20,6 @@ function createApp(env) {
   app.use(helmet());
   app.use(express.json({ limit: '100kb' }));
   app.use(cookieParser());
-  app.use(csrfProtection);
   app.use(
     cors({
       origin(origin, callback) {
@@ -33,6 +32,7 @@ function createApp(env) {
       credentials: true,
     }),
   );
+  app.use(csrfProtection);
   app.use(
     '/api',
     rateLimit({
