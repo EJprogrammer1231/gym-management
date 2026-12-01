@@ -4,8 +4,8 @@
 
 | Status | Result | Evidence |
 | --- | --- | --- |
-| CONFIGURED | NOT CONFIRMED | Local `XENDIT_WEBHOOK_URL` now matches the URL below. Render environment settings and Xendit Dashboard configuration were not inspected or changed. |
-| CONNECTED | PASS — endpoint reachable | HTTPS health returned 200. Webhook POST probes with a missing token and an invalid token both returned 401, confirming the deployed route is reachable and rejects unauthenticated requests. |
+| CONFIGURED | PARTIAL / NOT CONFIRMED | Render `APP_URL` and `CLIENT_ORIGINS` were updated, but the deployed `XENDIT_WEBHOOK_URL` value and Xendit Dashboard callback configuration have not been verified. |
+| CONNECTED | PASS — endpoint reachable and CORS allowed | HTTPS health returned 200; CSRF GET returned 200 with matching CORS headers; preflights from all three Vercel origins returned 204. |
 | VERIFIED | NOT VERIFIED | No live Xendit notification was received from the provider. |
 | SANDBOX TESTED | BLOCKED | No verified Test Mode dashboard configuration or real sandbox checkout was available. |
 
@@ -33,6 +33,7 @@ Values were checked without printing credentials on `2026-12-02`:
 - The current Vercel frontend URL supplied by the user is `https://gym-management-vozd.vercel.app/login`; use its origin, `https://gym-management-vozd.vercel.app`, for `APP_URL` and `CLIENT_ORIGINS` (do not include `/login`).
 - `server/.env.example` documents the variables but contains no values.
 - Render environment settings are not accessible from the checked-out project. The deployed endpoint returns 401 for missing and invalid callback tokens, which indicates a callback token is configured remotely, but does not confirm that its value matches the Xendit Dashboard. No credential was changed or copied.
+- With the user's authorization, the Render backend service `gym-management-1` was updated: `APP_URL` is the stable Vercel origin, and the single `CLIENT_ORIGINS` value contains the stable, git-main, and currently used preview origins. No secret variables were changed.
 
 `XENDIT_WEBHOOK_URL` is currently used by `server/src/services/xendit.js` only to gate checkout configuration and validate the expected HTTPS route. The app does not automatically configure the Xendit Dashboard; the matching invoice notification URL must be set in Test Mode there.
 
@@ -46,7 +47,7 @@ The backend suite passed after the configuration change: 4 test files, 30 tests.
 
 Live connectivity probes on `2026-12-02`: `GET /api/v1/health` returned HTTP 200 and healthy status; `POST` to the webhook with no token and with an invalid token returned HTTP 401. The probes used no provider credentials and did not verify a payment or membership settlement.
 
-The latest Vercel `/login` URL returns the frontend SPA entry point. The repository now includes `client/vercel.json` to rewrite deep links to `/index.html`. However, an OPTIONS preflight to the Render API using origin `https://gym-management-vozd.vercel.app` returned HTTP 403 with no `Access-Control-Allow-Origin` header. The deployed backend must allow this exact origin in `CLIENT_ORIGINS`; the local `.env` still lists only localhost, and Render's current variable value is not inspectable here. The production frontend should set `VITE_API_URL=https://gym-management-1-1v83.onrender.com/api/v1`; the source defaults to localhost when this variable is absent.
+The latest Vercel `/login` URL returns the frontend SPA entry point. The repository includes `client/vercel.json` to rewrite deep links to `/index.html`. The first CORS probes returned HTTP 403. After updating the Render allowlist and redeploying, health returned HTTP 200; CSRF GET from the preview returned HTTP 200 with the exact `Access-Control-Allow-Origin` and credentials headers; OPTIONS preflight from the stable, git-main, and current preview origins returned HTTP 204 with matching allow-origin values. The preview URL redirects unauthenticated visitors to Vercel login, so use the stable production domain for real customer payment tests. The production frontend should set `VITE_API_URL=https://gym-management-1-1v83.onrender.com/api/v1`; the source defaults to localhost when this variable is absent.
 
 The local checkout readiness check returned false because the local key did not match the required Test Mode key prefix. No invoice or charge was created. A real sandbox transaction and membership settlement remain BLOCKED until a valid test key is configured and the deployed Render environment and Dashboard callback are confirmed.
 
@@ -63,8 +64,9 @@ No manually fabricated callback was treated as proof of a real transaction. No X
    - `XENDIT_CALLBACK_TOKEN`: strong callback token, matching the Test Mode Dashboard value.
    - `XENDIT_WEBHOOK_URL`: `https://gym-management-1-1v83.onrender.com/api/v1/webhooks/payments/xendit`.
    - `APP_URL`: the deployed frontend HTTPS URL used for checkout return links.
-5. In Render, set `CLIENT_ORIGINS=https://gym-management-vozd.vercel.app` and `APP_URL=https://gym-management-vozd.vercel.app` (include any other still-used production origins, comma-separated, if needed). In Vercel, set `VITE_API_URL=https://gym-management-1-1v83.onrender.com/api/v1` and redeploy.
-6. After login and explicit authorization, configure the invoice payment notification in the Xendit Test Mode Dashboard with that exact callback URL and matching callback token. Dashboard authentication/MFA must be completed by the account owner.
-7. Make a low-value official sandbox checkout and verify the actual provider callback, payment, membership, receipt, and duplicate handling.
+5. DONE: Render `APP_URL` and `CLIENT_ORIGINS` were updated and the service redeployed. The deployed CORS behavior was verified from the three supplied Vercel domains.
+6. In Vercel, set `VITE_API_URL=https://gym-management-1-1v83.onrender.com/api/v1` and redeploy if it is not already set.
+7. After login and explicit authorization, configure the invoice payment notification in the Xendit Test Mode Dashboard with that exact callback URL and matching callback token. Dashboard authentication/MFA must be completed by the account owner.
+8. Make a low-value official sandbox checkout and verify the actual provider callback, payment, membership, receipt, and duplicate handling.
 
 Do not use Live Mode or real money. Until the URL is saved in Render and Test Mode Dashboard and a real sandbox transaction is verified, provider configuration, notification verification, and sandbox payment remain unverified.

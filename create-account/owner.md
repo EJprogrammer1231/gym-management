@@ -1,16 +1,7 @@
-$ownerEmail = Read-Host "Owner email"
-$securePassword = Read-Host "Owner password (12-72 characters)" -AsSecureString
-$pointer = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($securePassword)
+Run `create-production-owner.ps1` from PowerShell. It asks for the production MongoDB URI
+and owner password without echoing either value, displays only the database host and name,
+and requires explicit confirmation before running the one-time owner bootstrap.
 
-try {
-    Set-Location C:\GMS\gym-management-system
-    $env:GYM_OWNER_EMAIL = $ownerEmail
-    $env:GYM_OWNER_PASSWORD = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($pointer)
-    npm run create-owner --prefix server
-    if ($LASTEXITCODE -ne 0) { throw "Owner setup failed. Check the error above." }
-}
-finally {
-    [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($pointer)
-    Remove-Item Env:\GYM_OWNER_EMAIL, Env:\GYM_OWNER_PASSWORD -ErrorAction SilentlyContinue
-    $securePassword.Dispose()
-}
+The script requires the project's `server/.env` to contain a valid `SESSION_SECRET`.
+The entered production `MONGODB_URI` overrides the local `.env` value only for the
+bootstrap process. Never paste the URI or password into chat or source control.
