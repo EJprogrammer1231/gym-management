@@ -1,0 +1,33 @@
+{
+  "package": "AI-SKILLS",
+  "version": "1.7.0",
+  "verified_at": "2026-11-28T07:47:00+08:00",
+  "file_count": 111,
+  "markdown_count": 74,
+  "empty_files": 0,
+  "required_files_missing": [],
+  "automated_tests": {
+    "command": "npm test",
+    "result": "passed",
+    "passed": 19,
+    "failed": 0
+  },
+  "dashboard_checks": {
+    "production_build": "passed",
+    "browser_interaction": "passed in production; Brain, Projects, and Office rendered without runtime errors, and the project selector and registry form remained available at a narrow viewport without document overflow",
+    "build_note": "The lazy-loaded OrbitControls chunk is 933.15 kB minified (246.61 kB gzip), above Vite's 500 kB advisory; build succeeds.",
+    "runtime_note": "A non-blocking THREE.Clock deprecation warning remains in the current React Three Fiber/Three.js runtime."
+  },
+  "runtime_checks": {
+    "node": "v24.21.0",
+    "ollama": "0.40.19",
+    "chat_model": "qwen3:4b",
+    "embedding_model": "nomic-embed-text:latest",
+    "live_rag_test": "passed; indexed 71 Markdown files and answered with local models",
+    "local_office_task_smoke": "passed; an isolated task completed through the real qwen3:4b Ollama model using temporary state that was removed afterward",
+    "task_api_validation": "passed; invalid agent assignment and invalid resume body both returned HTTP 400 without creating tasks",
+    "sse_delivery": "passed; /api/events returned HTTP 200 and the stream_ready event",
+    "project_api_smoke": "passed; /api/brain returned 8 agents, /api/projects returned an empty registry, and /projects served the application route"
+  },
+  "zip_created": false
+}

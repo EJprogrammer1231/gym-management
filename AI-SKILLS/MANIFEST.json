@@ -1,0 +1,19 @@
+{
+  "name": "AI-SKILLS",
+  "version": "1.2.0",
+  "created_date": "2026-10-22",
+  "updated_date": "2026-11-28",
+  "purpose": "Reusable, governed AI software-engineering skills baseline",
+  "status": "maintained",
+  "important_note": "Includes portable Agent Skills and a local Ollama RAG assistant with file-backed memory. It does not train foundation-model weights or automatically collect chat histories.",
+  "approval_model": "Human approval required before promotion of candidate knowledge or consequential actions",
+  "agent_skills": [
+    ".agents/skills/mopa-brain/SKILL.md",
+    ".agents/skills/mopa-skill-builder/SKILL.md"
+  ],
+  "local_assistant": "mopa-local/",
+  "root_files": [
+    "README.md",
+    "MASTER-PROMPT.md"
+  ]
+}
